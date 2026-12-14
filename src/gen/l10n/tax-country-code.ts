@@ -259,6 +259,7 @@ export type TaxCountryCode =
   | 'ZW'
   | 'EL'
   | 'XI'
+  | 'XK'
   | 'XU'
   | 'EU';
 
@@ -1012,6 +1013,9 @@ export const TaxCountryCodeLabels: EnumLabels<TaxCountryCode> = {
   },
   XI: {
     title: 'United Kingdom (Northern Ireland)',
+  },
+  XK: {
+    title: 'Kosovo',
   },
   XU: {
     title: 'United Kingdom (excluding Northern Ireland)',

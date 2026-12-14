@@ -14,6 +14,7 @@ export * from './line.js';
 export * from './order.js';
 export * from './ordering.js';
 export * from './payment-details.js';
+export * from './payment-line.js';
 export * from './payment.js';
 export * from './reason.js';
 export * from './status-line.js';

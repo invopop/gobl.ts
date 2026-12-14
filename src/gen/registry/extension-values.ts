@@ -934,6 +934,41 @@ export interface ExtensionValues {
    */
   'co-dian-tax-scheme': '01' | '04' | 'ZA' | 'ZZ';
   /**
+   * EET: Income of Several Taxpayers. Whether the sale is income of several taxpayers, sent as
+   * `povereni_vice_popl` (item description, chapter 3, situation 5). With an
+   * ordering issuer, a third party records it for them; without one, the
+   * supplier records it for all of them. Without the extension, the sale is
+   * income of the supplier alone.
+   *
+   * @source addon cz-eet-v1
+   */
+  'cz-eet-multiple-taxpayers': 'true' | 'false';
+  /**
+   * EET: Prepaid Credit Loaded. Whether the payment line loads prepaid credit in a limited network, such
+   * as a wallet topped up or a voucher sold. The lines marked `true` add up,
+   * refund lines subtracted, to the part of the total sent as
+   * `urceno_cerp_zuct` (item 13), left out when it is zero. A load and a
+   * purchase paid together (item 14, example 1) are one payment with a line
+   * for each. Without the extension, the line doesn't load credit.
+   *
+   * A gift voucher for a named product or service is not prepaid credit: the
+   * sale is recorded when the voucher is sold, and using it records nothing
+   * (item 14, example 4).
+   *
+   * ```js
+   * "lines": [
+   * 	{
+   * 		"amount": "1000.00",
+   * 		"ext": { "cz-eet-prepaid-load": "true" }
+   * 	},
+   * 	{ "amount": "50.00" }
+   * ]
+   * ```
+   *
+   * @source addon cz-eet-v1
+   */
+  'cz-eet-prepaid-load': 'true' | 'false';
+  /**
    * SKAT excise duty code. Code identifying a Danish excise duty ("punktafgift") from the SKAT
    * tax scheme codelist (OIOUBL `urn:oioubl:id:taxschemeid`), set on a
    * document or line charge whose key is `excise`. OIOUBL emits the
@@ -3857,6 +3892,10 @@ export interface ExtensionValues {
    * | `ND` | Debit Note          | `debit-note`  |                 |
    * | `NC` | Credit Note         | `credit-note` |                 |
    *
+   * Standard invoices fully paid in advance are also set to `FR`, unless `FT` is set
+   * explicitly in the extension (e.g. to issue an FT followed by an RC receipt) and the
+   * `invoice-receipt` tag is not used. The tag always sets `FR`.
+   *
    * Example:
    *
    * ```js
@@ -4059,6 +4098,52 @@ export interface ExtensionValues {
    * @source addon pt-saft-v1
    */
   'pt-saft-product-type': 'P' | 'S' | 'O' | 'E' | 'I';
+  /**
+   * Document Reference. GOBL provides the `pt-saft-reference` extension to link an element of a document to one of
+   * the invoice's preceding documents, using the SAF-T document number (e.g. "FT SERIES-A/1").
+   *
+   * It is used on advance payment deductions (document discounts with the `deduction` key) to
+   * identify the advance payment invoice being deducted. The value must match one of the
+   * invoice's `preceding` entries. It is required when the invoice has more than one preceding
+   * document, and defaults to the only preceding document otherwise.
+   *
+   * Example:
+   *
+   * ```js
+   * {
+   * 	"$schema": "https://gobl.org/draft-0/bill/invoice",
+   * 	// ...
+   * 	"preceding": [
+   * 		{
+   * 			"series": "FT SERIES-A",
+   * 			"code": "1",
+   * 			"issue_date": "2024-07-01"
+   * 		}
+   * 	],
+   * 	// ...
+   * 	"discounts": [
+   * 		{
+   * 			"key": "deduction",
+   * 			"reason": "Deposit for 1 hotel room",
+   * 			"amount": "50.00",
+   * 			"taxes": [
+   * 				{
+   * 					"cat": "VAT",
+   * 					"rate": "general"
+   * 				}
+   * 			],
+   * 			"ext": {
+   * 				"pt-saft-reference": "FT SERIES-A/1"
+   * 			}
+   * 		}
+   * 	],
+   * 	// ...
+   * }
+   * ```
+   *
+   * @source addon pt-saft-v1
+   */
+  'pt-saft-reference': Code;
   /**
    * Document Source. SAF-T's `SourceBilling` (Origem do documento) field specifies the source of the document.
    * GOBL provides the `pt-saft-source` extension to set this value in your documents.
@@ -4524,6 +4609,7 @@ export interface ExtensionValues {
     | '456'
     | '457'
     | '458'
+    | '480'
     | '527'
     | '532'
     | '553'

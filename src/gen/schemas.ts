@@ -38,8 +38,8 @@ export interface SchemaTypes {
   'https://gobl.org/draft-0/bill/order': bill.Order;
   'https://gobl.org/draft-0/bill/ordering': bill.Ordering;
   'https://gobl.org/draft-0/bill/payment': bill.Payment;
-  'https://gobl.org/draft-0/bill/payment#/$defs/bill.PaymentLine': bill.PaymentLine;
   'https://gobl.org/draft-0/bill/payment-details': bill.PaymentDetails;
+  'https://gobl.org/draft-0/bill/payment-line': bill.PaymentLine;
   'https://gobl.org/draft-0/bill/reason': bill.Reason;
   'https://gobl.org/draft-0/bill/status': bill.Status;
   'https://gobl.org/draft-0/bill/status-line': bill.StatusLine;
@@ -148,8 +148,8 @@ export const SchemaIDs: readonly SchemaID[] = [
   'https://gobl.org/draft-0/bill/order',
   'https://gobl.org/draft-0/bill/ordering',
   'https://gobl.org/draft-0/bill/payment',
-  'https://gobl.org/draft-0/bill/payment#/$defs/bill.PaymentLine',
   'https://gobl.org/draft-0/bill/payment-details',
+  'https://gobl.org/draft-0/bill/payment-line',
   'https://gobl.org/draft-0/bill/reason',
   'https://gobl.org/draft-0/bill/status',
   'https://gobl.org/draft-0/bill/status-line',

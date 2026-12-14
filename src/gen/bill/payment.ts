@@ -11,6 +11,7 @@ import type * as pay from '../pay/index.js';
 import type * as schema from '../schema/index.js';
 import type * as tax from '../tax/index.js';
 import type { Ordering } from './ordering.js';
+import type { PaymentLine } from './payment-line.js';
 
 /**
  * Type of payment document being issued.
@@ -214,93 +215,3 @@ export interface Payment {
 export type PaymentCalculatedKeys = 'type' | 'issue_date' | 'issue_time' | 'currency';
 
 export const PaymentSchemaID = 'https://gobl.org/draft-0/bill/payment';
-
-/** PaymentLine defines the details of a line item in a payment document. */
-export interface PaymentLine {
-  /**
-   * Universally Unique Identifier.
-   *
-   * @title UUID
-   * @format uuid
-   */
-  uuid?: string;
-  /**
-   * Line number within the parent document (calculated).
-   *
-   * @title Index
-   * @calculated Computed by GOBL; omit when building a document.
-   */
-  i?: number;
-  /**
-   * Indicates whether this payment is a refund of a previous payment, effectively reversing
-   * the flow of funds between the supplier and customer or their representatives.
-   *
-   * @title Refund
-   */
-  refund?: boolean;
-  /**
-   * Reference to the document being paid.
-   *
-   * @title Document
-   */
-  document?: org.DocumentRef;
-  /**
-   * When making multiple payments for a single document, this specifies the
-   * installment number for this payment line.
-   *
-   * @title Installment
-   */
-  installment?: number;
-  /**
-   * Additional human readable description of the payment line which may be useful for
-   * explaining the purpose or special conditions. Notes should be used for more
-   * formal comments.
-   *
-   * @title Description
-   */
-  description?: string;
-  /**
-   * Amount of the referenced document that is payable. Calculated automatically from
-   * the embedded document's amount and converted to the currency of this document.
-   *
-   * @title Payable
-   */
-  payable?: num.Amount;
-  /**
-   * Amount already paid in previous installments, which may be required
-   * by some tax regimes or specific use cases.
-   *
-   * @title Advances
-   */
-  advances?: num.Amount;
-  /**
-   * Amount of the total payment allocated to the referenced document.
-   *
-   * @title Amount
-   */
-  amount: num.Amount;
-  /**
-   * Amount that still needs to be paid.
-   *
-   * @title Due
-   */
-  due?: num.Amount;
-  /**
-   * Breakdown of the taxes applied to this payment line after taking into account
-   * currency conversion and the relative amounts.
-   *
-   * @title Tax
-   */
-  tax?: tax.Total;
-  /**
-   * Additional notes specific to this line item for clarification purposes.
-   *
-   * @title Notes
-   */
-  notes?: org.Note[];
-}
-
-/** Properties of {@link PaymentLine} that GOBL computes during calculation. */
-export type PaymentLineCalculatedKeys = 'i';
-
-export const PaymentLineSchemaID = 'https://gobl.org/draft-0/bill/payment#/$defs/bill.PaymentLine';

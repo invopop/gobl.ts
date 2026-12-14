@@ -245,6 +245,16 @@ export const ExtensionKeyLabels: EnumLabels<ExtensionKey> = {
     description:
       'The tax (tributo) the party is responsible for, as defined by the DIAN for\nColombian electronic invoicing.\n\nThe DIAN limits suppliers to `01` (IVA) or `04` (INC), while customers may\nuse any value; final consumers must be reported with `ZZ`. If a Colombian\ncustomer provides no value, GOBL will automatically set `ZZ` as the default.\n\nFor example:\n\n```js\n"supplier": {\n\t"name": "EXAMPLE SUPPLIER S.A.S.",\n\t"tax_id": {\n\t\t"country": "CO",\n\t\t"code": "9014514812"\n\t},\n\t"ext": { "co-dian-tax-scheme": "01" }\n}\n```',
   },
+  'cz-eet-multiple-taxpayers': {
+    title: 'EET: Income of Several Taxpayers',
+    description:
+      'Whether the sale is income of several taxpayers, sent as\n`povereni_vice_popl` (item description, chapter 3, situation 5). With an\nordering issuer, a third party records it for them; without one, the\nsupplier records it for all of them. Without the extension, the sale is\nincome of the supplier alone.',
+  },
+  'cz-eet-prepaid-load': {
+    title: 'EET: Prepaid Credit Loaded',
+    description:
+      'Whether the payment line loads prepaid credit in a limited network, such\nas a wallet topped up or a voucher sold. The lines marked `true` add up,\nrefund lines subtracted, to the part of the total sent as\n`urceno_cerp_zuct` (item 13), left out when it is zero. A load and a\npurchase paid together (item 14, example 1) are one payment with a line\nfor each. Without the extension, the line doesn\'t load credit.\n\nA gift voucher for a named product or service is not prepaid credit: the\nsale is recorded when the voucher is sold, and using it records nothing\n(item 14, example 4).\n\n```js\n"lines": [\n\t{\n\t\t"amount": "1000.00",\n\t\t"ext": { "cz-eet-prepaid-load": "true" }\n\t},\n\t{ "amount": "50.00" }\n]\n```',
+  },
   'dk-oioubl-duty-code': {
     title: 'SKAT excise duty code',
     description:
@@ -723,7 +733,7 @@ export const ExtensionKeyLabels: EnumLabels<ExtensionKey> = {
   'pt-saft-invoice-type': {
     title: 'Invoice Type',
     description:
-      'SAF-T\'s `InvoiceType` (Tipo de documento) specifies the type of a sales invoice. In GOBL,\nthis type can be set using the `pt-saft-invoice-type` extension in the tax section. GOBL\nwill set the extension for you based on the type and the tax tags you set in your invoice.\n\nThe table below shows how this mapping is done:\n\n| Code | Name                | GOBL Type     | GOBL Tax Tag    |\n| ---- | ------------------- | ------------- | --------------- |\n| `FT` | Standard Invoice    | `standard`    |                 |\n| `FS` | Simplified Invoice  | `standard`    | `simplified`    |\n| `FR` | Invoice-Receipt     | `standard`    | `invoice-receipt` |\n| `ND` | Debit Note          | `debit-note`  |                 |\n| `NC` | Credit Note         | `credit-note` |                 |\n\nExample:\n\n```js\n{\n\t"$schema": "https://gobl.org/draft-0/bill/invoice",\n\t"$tags": [\n\t\t"invoice-receipt"\n\t],\n\t// ...\n\t"type": "standard",\n\t// ...\n\t"tax": {\n\t\t"ext": {\n\t\t\t"pt-saft-invoice-type": "FR"\n\t\t}\n\t},\n\t// ...\n```',
+      'SAF-T\'s `InvoiceType` (Tipo de documento) specifies the type of a sales invoice. In GOBL,\nthis type can be set using the `pt-saft-invoice-type` extension in the tax section. GOBL\nwill set the extension for you based on the type and the tax tags you set in your invoice.\n\nThe table below shows how this mapping is done:\n\n| Code | Name                | GOBL Type     | GOBL Tax Tag    |\n| ---- | ------------------- | ------------- | --------------- |\n| `FT` | Standard Invoice    | `standard`    |                 |\n| `FS` | Simplified Invoice  | `standard`    | `simplified`    |\n| `FR` | Invoice-Receipt     | `standard`    | `invoice-receipt` |\n| `ND` | Debit Note          | `debit-note`  |                 |\n| `NC` | Credit Note         | `credit-note` |                 |\n\nStandard invoices fully paid in advance are also set to `FR`, unless `FT` is set\nexplicitly in the extension (e.g. to issue an FT followed by an RC receipt) and the\n`invoice-receipt` tag is not used. The tag always sets `FR`.\n\nExample:\n\n```js\n{\n\t"$schema": "https://gobl.org/draft-0/bill/invoice",\n\t"$tags": [\n\t\t"invoice-receipt"\n\t],\n\t// ...\n\t"type": "standard",\n\t// ...\n\t"tax": {\n\t\t"ext": {\n\t\t\t"pt-saft-invoice-type": "FR"\n\t\t}\n\t},\n\t// ...\n```',
   },
   'pt-saft-movement-type': {
     title: 'Movement Type',
@@ -744,6 +754,11 @@ export const ExtensionKeyLabels: EnumLabels<ExtensionKey> = {
     title: 'Product Type',
     description:
       'SAF-T\'s `ProductType` (Indicador de produto ou serviço) indicates the type of each line\nitem in an invoice. The `pt-saft-product-type` extension used at line item level allows to\nset the product type to one of the allowed values.\n\nExample:\n\n```js\n{\n\t"$schema": "https://gobl.org/draft-0/bill/invoice",\n\t// ...\n\t"lines": [\n\t\t{\n\t\t\t// ...\n\t\t\t"item": {\n\t\t\t\t"name": "Some service",\n\t\t\t\t"price": "25.00",\n\t\t\t\t"ext": {\n\t\t\t\t\t"pt-saft-product-type": "S"\n\t\t\t\t}\n\t\t\t},\n\t\t\t// ...\n\t\t}\n\t]\n}\n```',
+  },
+  'pt-saft-reference': {
+    title: 'Document Reference',
+    description:
+      'GOBL provides the `pt-saft-reference` extension to link an element of a document to one of\nthe invoice\'s preceding documents, using the SAF-T document number (e.g. "FT SERIES-A/1").\n\nIt is used on advance payment deductions (document discounts with the `deduction` key) to\nidentify the advance payment invoice being deducted. The value must match one of the\ninvoice\'s `preceding` entries. It is required when the invoice has more than one preceding\ndocument, and defaults to the only preceding document otherwise.\n\nExample:\n\n```js\n{\n\t"$schema": "https://gobl.org/draft-0/bill/invoice",\n\t// ...\n\t"preceding": [\n\t\t{\n\t\t\t"series": "FT SERIES-A",\n\t\t\t"code": "1",\n\t\t\t"issue_date": "2024-07-01"\n\t\t}\n\t],\n\t// ...\n\t"discounts": [\n\t\t{\n\t\t\t"key": "deduction",\n\t\t\t"reason": "Deposit for 1 hotel room",\n\t\t\t"amount": "50.00",\n\t\t\t"taxes": [\n\t\t\t\t{\n\t\t\t\t\t"cat": "VAT",\n\t\t\t\t\t"rate": "general"\n\t\t\t\t}\n\t\t\t],\n\t\t\t"ext": {\n\t\t\t\t"pt-saft-reference": "FT SERIES-A/1"\n\t\t\t}\n\t\t}\n\t],\n\t// ...\n}\n```',
   },
   'pt-saft-source': {
     title: 'Document Source',

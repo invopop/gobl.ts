@@ -8,6 +8,7 @@ export type AddonKey =
   | 'br-nfe-v4'
   | 'br-nfse-v1'
   | 'co-dian-v2'
+  | 'cz-eet-v1'
   | 'de-xrechnung-v3'
   | 'de-zugferd-v2'
   | 'dk-oioubl-v2'
@@ -45,6 +46,9 @@ export const AddonKeyLabels: EnumLabels<AddonKey> = {
   },
   'co-dian-v2': {
     title: 'Colombia DIAN UBL 2.X',
+  },
+  'cz-eet-v1': {
+    title: 'Czech Republic EET 2.0',
   },
   'de-xrechnung-v3': {
     title: 'German XRechnung 3.X',

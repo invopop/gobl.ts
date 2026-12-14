@@ -28,6 +28,7 @@ export type RegimeCode =
   | 'FI'
   | 'FR'
   | 'GB'
+  | 'HR'
   | 'IE'
   | 'IN'
   | 'IT'
@@ -102,6 +103,9 @@ export const RegimeCodeLabels: EnumLabels<RegimeCode> = {
   },
   GB: {
     title: 'United Kingdom',
+  },
+  HR: {
+    title: 'Croatia',
   },
   IE: {
     title: 'Ireland',
